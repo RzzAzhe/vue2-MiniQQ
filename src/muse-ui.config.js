@@ -16,6 +16,9 @@ import textField from 'muse-components/textField'
 import * as tabs from 'muse-components/tabs'
 import divider from 'muse-components/divider'
 import subHeader from 'muse-components/subHeader'
+import dialog from 'muse-components/dialog'
+import snackbar from 'muse-components/snackbar'
+import raisedButton from 'muse-components/raisedButton'
 // 这个模块在项目官网上并没有看到，但是看到作者在issues上回答时说是高分辨率屏的处理，于是就试着加进去了
 import {retina} from 'muse-components/utils'
 
@@ -33,7 +36,10 @@ const components = {
   textField,
   ...tabs,
   divider,
-  subHeader
+  subHeader,
+  dialog,
+  snackbar,
+  raisedButton
 }
 
 export default {

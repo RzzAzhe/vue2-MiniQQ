@@ -53,7 +53,7 @@
       <!--动态渲染-->
       <div v-for="item of friends" class="item">
         <mu-list-item :title="item.name"
-                      @click="showPersonindex(item._id)"
+                      @click="handleShowPersonindex(item._id)"
                       :disableRipple="true">
           <mu-avatar :src="item.avatar"
                      slot="leftAvatar" />
@@ -62,7 +62,7 @@
         </mu-list-item>
         <mu-divider inset/>
       </div>
-  
+
     </mu-list>
   
   </div>
@@ -80,8 +80,7 @@ export default {
   },
   methods: {
     ...mapMutations(['showAddFriend', 'showGroups', 'getActiveId', 'showPersonindex']),
-    // 点击展示个人主页
-    showPersonindex(e) {
+    handleShowPersonindex(e) {
       this.getActiveId({ activeId: e })
       this.showPersonindex()
     },

@@ -5,13 +5,13 @@
       <mu-icon-button icon="arrow_back"
                       slot="left"
                       @click="handleBack" />
-      <mu-button flat
+      <mu-flat-button
                  slot="right"
                  :disabled="selectedMembers.length === 0"
                  @click="handleCreate"
                  :class="{ 'btn-active': selectedMembers.length > 0 }">
         创建
-      </mu-button>
+      </mu-flat-button>
     </mu-appbar>
 
     <div class="content">
@@ -72,18 +72,18 @@
       <mu-text-field hintText="请输入群聊名称"
                      v-model="groupName"
                      fullWidth />
-      <mu-button flat
+      <mu-flat-button
                  slot="actions"
                  @click="showNameDialog = false">
         取消
-      </mu-button>
-      <mu-button flat
+      </mu-flat-button>
+      <mu-flat-button
                  slot="actions"
                  :disabled="!groupName.trim()"
                  @click="confirmCreate"
                  color="primary">
         确定
-      </mu-button>
+      </mu-flat-button>
     </mu-dialog>
   </div>
 </template>
