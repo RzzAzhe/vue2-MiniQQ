@@ -1,104 +1,137 @@
 <template>
-  <!--判定ajax结束后，且有消息列表存在才开始渲染组件，防止报错-->
-  <mu-list v-if="isAjax&&nowMessageList">
-    <!--设置列表删除时动态效果-->
+  <mu-list v-if="isAjax && nowMessageList && nowMessageList.length > 0">
     <div v-for="(item, index) of nowMessageList"
          :class="[{swipeleft: isSwipe[index]},'wrap']"
          @click="getActiveId_x(item._id)"
          ref="child"
-         :key="index">
+         :key="item._id">
   
-      <mu-list-item :title="item.friend.name"
+      <mu-list-item :title="getFriendName(item)"
                     :describeLine="1"
                     :disableRipple="true"
                     class="list-item">
-        <mu-avatar :src="item.friend.avatar"
+        <mu-avatar :src="getAvatar(item)"
                    slot="leftAvatar" />
         <span slot="describe">
           <span v-if="drafts[item._id]" style="color: #ff9800">[草稿] </span>
-          <span style="color: rgba(0, 0, 0, .5)">{{drafts[item._id] || item.list[item.list.length-1].message}}</span>
+          <span style="color: rgba(0, 0, 0, .5)">{{getLastMessage(item)}}</span>
         </span>
         <div class="item-right"
              slot="right">
-          <span class="time">{{item.list[item.list.length-1].time}}</span>
+          <span class="time">{{getLastTime(item)}}</span>
           <mu-badge v-if="item.unreadCount > 0" :content="`${item.unreadCount}`" />
         </div>
       </mu-list-item>
-      <!--分割线-->
-      <!--阻止时间冒泡-->
       <div class="delete"
            @click.stop="removeM(item._id)">删除</div>
     </div>
-  
   </mu-list>
+  <div v-else-if="isAjax" class="empty-message">
+    <p>暂无消息</p>
+  </div>
 </template>
 <script>
 import { mapState, mapGetters, mapMutations } from 'vuex'
-// 后续会将滑动封装至子组件
-// import swipeDelete from './swipeDelete'
+
 export default {
   name: 'message',
   data() {
     return {
-      isSwipe: [false, false, false]
+      isSwipe: []
     }
   },
   computed: {
     ...mapGetters(['nowMessageList']),
     ...mapState(['isAjax', 'drafts'])
   },
+  watch: {
+    nowMessageList: {
+      immediate: true,
+      handler(newList) {
+        this.isSwipe = newList.map(() => false)
+      }
+    }
+  },
   methods: {
     ...mapMutations(['showDialog', 'getActiveId', 'zeroRemove', 'removeMessage', 'markAsRead']),
-    // 获取点击的friend的_id
+    getFriendName(item) {
+      return (item.friend && item.friend.name) || '未知'
+    },
+    getAvatar(item) {
+      return (item.friend && item.friend.avatar) || '/static/images/lazy.jpg'
+    },
+    getLastMessage(item) {
+      if (this.drafts[item._id]) {
+        return this.drafts[item._id]
+      }
+      if (item.list && item.list.length > 0) {
+        return item.list[item.list.length - 1].message
+      }
+      return ''
+    },
+    getLastTime(item) {
+      if (item.list && item.list.length > 0) {
+        return item.list[item.list.length - 1].time
+      }
+      return ''
+    },
     getActiveId_x(id) {
       this.getActiveId({ activeId: id })
-      // 标记为已读
       this.markAsRead({ _id: id })
       this.showDialog()
     },
-    // 删除信息
     removeM(_id) {
       this.removeMessage({ _id })
+    },
+    initSwipe() {
+      if (!this.$refs.child || this.$refs.child.length === 0) {
+        return
+      }
+      const elements = Array.isArray(this.$refs.child) ? this.$refs.child : [this.$refs.child]
+      elements.forEach((element, index) => {
+        if (element._swipeInitialized) {
+          return
+        }
+        element._swipeInitialized = true
+        let x, y, X, Y, swipeX, swipeY
+        element.addEventListener('touchstart', e => {
+          x = e.changedTouches[0].pageX
+          y = e.changedTouches[0].pageY
+          swipeX = true
+          swipeY = true
+          this.isSwipe = this.isSwipe.map(() => false)
+        })
+        element.addEventListener('touchmove', e => {
+          X = e.changedTouches[0].pageX
+          Y = e.changedTouches[0].pageY
+          if (swipeX && Math.abs(X - x) - Math.abs(Y - y) > 0) {
+            e.stopPropagation()
+            if (X - x > 10) {
+              e.preventDefault()
+              this.$set(this.isSwipe, index, false)
+            }
+            if (x - X > 10) {
+              e.preventDefault()
+              this.$set(this.isSwipe, index, true)
+            }
+            swipeY = false
+          }
+          if (swipeY && Math.abs(X - x) - Math.abs(Y - y) < 0) {
+            swipeX = false
+          }
+        })
+      })
     }
   },
-  created() {
-    setTimeout(() => {
-      // 判断是否存在信息列表
-      if (this.$refs.child) {
-        this.$refs.child.forEach((element, index) => {
-          let x, y, X, Y, swipeX, swipeY
-          // 监听touchstart
-          element.addEventListener('touchstart', e => {
-            x = e.changedTouches[0].pageX
-            y = e.changedTouches[0].pageY
-            swipeX = true
-            swipeY = true
-            this.isSwipe = [false, false, false]
-          })
-          element.addEventListener('touchmove', e => {
-            X = event.changedTouches[0].pageX
-            Y = event.changedTouches[0].pageY
-            if (swipeX && Math.abs(X - x) - Math.abs(Y - y) > 0) {
-              // 阻止默认事件
-              e.stopPropagation()
-              // 右滑
-              if (X - x > 10) {
-                e.preventDefault()
-                this.isSwipe.splice(index, 1, false)
-              }
-              if (x - X > 10) {
-                e.preventDefault()
-                this.isSwipe.splice(index, 1, true)
-              }
-              swipeY = false
-            }
-            if (swipeY && Math.abs(X - x) - Math.abs(Y - y) < 0) {
-              swipeX = false
-            }
-          })
-        })
-      }
-    }, 1000)
+  updated() {
+    this.$nextTick(() => {
+      this.initSwipe()
+    })
+  },
+  mounted() {
+    this.$nextTick(() => {
+      this.initSwipe()
+    })
   }
 }
 </script>
@@ -107,7 +140,6 @@ export default {
 .mu-list
   overflow: hidden
   background: color-g
-  // 左滑删除
   .swipeleft
     transform:translateX(-20%)
   .wrap
@@ -145,4 +177,11 @@ export default {
       top: 0
       left: -10px
       border-radius: 5px
+
+.empty-message
+  display: flex
+  justify-content: center
+  align-items: center
+  padding: 50px
+  color: #999
 </style>
