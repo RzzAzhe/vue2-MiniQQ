@@ -1,90 +1,140 @@
-// vuex中state的数据只能被mutations方法所更改
+import Vue from 'vue'
+import {
+  STORAGE_KEY_MESSAGE_LIST,
+  STORAGE_KEY_DRAFTS,
+  STORAGE_KEY_DARK_MODE,
+  STORAGE_KEY_ALBUM
+} from './store'
+
+function saveToStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch (e) {
+    console.error('Failed to save to localStorage:', e)
+  }
+}
+
+function formatTime(date) {
+  const now = new Date()
+  const msgDate = new Date(date)
+  const isToday = now.toDateString() === msgDate.toDateString()
+  const isYesterday = new Date(now - 86400000).toDateString() === msgDate.toDateString()
+
+  const hours = msgDate.getHours().toString().padStart(2, '0')
+  const minutes = msgDate.getMinutes().toString().padStart(2, '0')
+
+  if (isToday) {
+    return `${hours}:${minutes}`
+  } else if (isYesterday) {
+    return `昨天 ${hours}:${minutes}`
+  } else {
+    const month = (msgDate.getMonth() + 1).toString().padStart(2, '0')
+    const day = msgDate.getDate().toString().padStart(2, '0')
+    return `${month}/${day} ${hours}:${minutes}`
+  }
+}
 
 const mutations = {
-  // 对话
   showDialog: (state) => {
-    // 判断当前动作是否是在打开对话，如果是在打开对话，那么进行判断当前当前进行对话的好友是否存在消息队列
-    // 如果当前活跃的好友不存在消息队列（被删除的）那么就恢复此好友的消息队列，如果存在，那么无动作
     if (!state.dialog) {
-      // 空数组用来判断也是true，所以后面加个[0]
-      let message = state.messageList.filter(x => x._id === state.activeId)[0]
+      let message = state.messageList.find(x => x._id === state.activeId)
       if (!message) {
-        let oldMessage = state.messageListFB.filter(x => x._id === state.activeId)[0]
-        state.messageList.splice(oldMessage._id - 1, 0, oldMessage)
+        let oldMessage = state.messageListFB.find(x => x._id === state.activeId)
+        if (oldMessage) {
+          state.messageList.push({ ...oldMessage })
+        }
       }
     }
     state.dialog = !state.dialog
   },
-  // 侧边栏
   showSidebar: (state, { flag } = {}) => {
     state.sidebar.open = !state.sidebar.open
     state.sidebar.docked = !flag
   },
-  // 个人主页
   showPersonindex: (state) => {
     state.personindex = !state.personindex
   },
-  // 搜索
   showSearch: (state) => {
     state.search = !state.search
   },
-  // ajax获取到用户数据
   getData: (state, data) => {
-    // 将ajax获取到的值赋予state
     state.data = data
-    // ajax状态更改为结束
     state.isAjax = true
   },
-  // 标题
   changTitle: (state, { title }) => {
     state.headerTitle = title
   },
-  // 获取当前获得关注的朋友的_id
   getActiveId: (state, { activeId }) => {
     state.activeId = activeId
   },
-  // 消息队列，聊天队列处理
   changeList: (state, obj) => {
-    let now = new Date()
-    let time = `${now.getHours()}:${now.getMinutes()}`
-    // 判断信息是自己的还是ai的，然后插入聊天队列中
+    const timestamp = Date.now()
+    const time = formatTime(timestamp)
+
     if (obj.self) {
-      // 信息是自己发送的
-      state.messageList.forEach((item, index, arr) => {
+      state.messageList.forEach((item) => {
         if (item._id === obj._id) {
-          obj._id = 0
-          item.list.push({ ...obj, time })
+          item.list.push({ _id: 0, message: obj.message, time, timestamp })
         }
       })
     } else {
-      // 信息是ai发送的
-      state.messageList.forEach((item, index, arr) => {
+      state.messageList.forEach((item) => {
         if (item._id === obj._id) {
-          item.list.push({ ...obj, time })
-          // 如果当前不在对话中，增加未读计数
+          item.list.push({ _id: obj._id, message: obj.message, time, timestamp })
           if (state.activeId !== obj._id) {
             item.unreadCount += 1
           }
         }
       })
     }
+    saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
   },
-  // 标记消息为已读
   markAsRead: (state, { _id }) => {
     state.messageList.forEach((item) => {
       if (item._id === _id) {
         item.unreadCount = 0
       }
     })
+    saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
   },
-  // 删除消息
   removeMessage(state, { _id }) {
-    state.messageList.forEach((item, index, arr) => {
-      // 判断信息列表中id与正在删除的信息id是否相同，如果相同，就删除信息
-      if (item._id === _id) {
-        arr.splice(index, 1)
-      }
+    const index = state.messageList.findIndex(item => item._id === _id)
+    if (index !== -1) {
+      state.messageList.splice(index, 1)
+    }
+    saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
+  },
+  saveDraft(state, { _id, content }) {
+    if (content && content.trim()) {
+      Vue.set(state.drafts, _id, content.trim())
+    } else {
+      Vue.delete(state.drafts, _id)
+    }
+    saveToStorage(STORAGE_KEY_DRAFTS, state.drafts)
+  },
+  toggleDarkMode(state) {
+    state.darkMode = !state.darkMode
+    saveToStorage(STORAGE_KEY_DARK_MODE, state.darkMode)
+    document.documentElement.classList.toggle('dark-mode', state.darkMode)
+  },
+  initDarkMode(state) {
+    document.documentElement.classList.toggle('dark-mode', state.darkMode)
+  },
+  addAlbumPhoto(state, photo) {
+    state.album.unshift({
+      id: Date.now(),
+      dataUrl: photo.dataUrl,
+      timestamp: Date.now(),
+      name: photo.name || `photo_${Date.now()}`
     })
+    saveToStorage(STORAGE_KEY_ALBUM, state.album)
+  },
+  removeAlbumPhoto(state, { id }) {
+    const index = state.album.findIndex(photo => photo.id === id)
+    if (index !== -1) {
+      state.album.splice(index, 1)
+    }
+    saveToStorage(STORAGE_KEY_ALBUM, state.album)
   }
 }
 

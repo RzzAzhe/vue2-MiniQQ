@@ -1,35 +1,37 @@
 <template>
 
   <div id="app">
-    <!--头部导航-->
     <div class="container-top">
-      <!--弹出层控制按钮-左边框弹出-->
       <div class="drawer"
            @click="showSidebar(true)"></div>
       <top-nav></top-nav>
     </div>
-    <!--内容-->
     <div class="container-content">
       <div class="patch"></div>
-      <router-view></router-view>
+      <transition name="fade" mode="out-in">
+        <router-view :key="$route.fullPath"></router-view>
+      </transition>
       <div class="patch"></div>
     </div>
-    <!--尾部tab-->
     <div class="container-bottom">
       <bottom-tab class="tab"></bottom-tab>
     </div>
   
-    <!--主页左侧弹出层-->
-    <!--此处加z-index，防止弹出时被遮罩层遮挡-->
     <my-sidebar style="z-index: 20141224;"></my-sidebar>
-    <!--对话界面-->
-    <my-dialog class="my-dialog"
-               v-if="dialog"></my-dialog>
-    <!--个人主页-->
-    <my-personindex class="my-personindex"
-                    v-if="personindex"></my-personindex>
-    <!--搜索-->
-    <my-search v-if="search"></my-search>
+    
+    <transition name="slide-right">
+      <my-dialog class="my-dialog"
+                 v-if="dialog"></my-dialog>
+    </transition>
+    
+    <transition name="slide-up">
+      <my-personindex class="my-personindex"
+                      v-if="personindex"></my-personindex>
+    </transition>
+    
+    <transition name="fade">
+      <my-search v-if="search"></my-search>
+    </transition>
   
   </div>
 </template>
@@ -131,4 +133,40 @@ export default {
     .ii-3
       font-size: 2.5em
       color: #2962ff
+
+.fade-enter-active, .fade-leave-active
+  transition: opacity 0.3s ease
+
+.fade-enter, .fade-leave-to
+  opacity: 0
+
+.slide-right-enter-active, .slide-right-leave-active
+  transition: transform 0.3s ease, opacity 0.3s ease
+
+.slide-right-enter
+  transform: translateX(100%)
+  opacity: 0
+
+.slide-right-leave-to
+  transform: translateX(100%)
+  opacity: 0
+
+.slide-up-enter-active, .slide-up-leave-active
+  transition: transform 0.3s ease, opacity 0.3s ease
+
+.slide-up-enter
+  transform: translateY(100%)
+  opacity: 0
+
+.slide-up-leave-to
+  transform: translateY(100%)
+  opacity: 0
+
+.dark-mode
+  --color-w: #1a1a2e
+  --color-g: #16213e
+  --color-b: #e94560
+  --text-primary: #eaeaea
+  --text-secondary: #a0a0a0
+  --border-color: #2a2a4a
 </style>

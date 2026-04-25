@@ -4,7 +4,6 @@
              @close="showSidebar()">
   
     <div class="content">
-  
       <div class="top">
         <mu-avatar :src="self.avatar"
                    :size="96"
@@ -14,12 +13,12 @@
       <div class="bottom">
         <span>{{self.explain}}</span>
       </div>
-  
     </div>
   
-    <mu-list-item title="相册">
+    <mu-list-item title="相册"
+                  @click.native="goToAlbum">
       <mu-icon slot="left"
-               value="inbox"
+               value="photo_album"
                color="#2e2c6b" />
     </mu-list-item>
     <mu-list-item title="收藏">
@@ -35,6 +34,13 @@
     <mu-list-item title="文件">
       <mu-icon slot="left"
                value="drafts"
+               color="#2e2c6b" />
+    </mu-list-item>
+    
+    <mu-list-item :title="darkMode ? '浅色模式' : '深色模式'"
+                  @click.native="toggleDarkMode_x">
+      <mu-icon slot="left"
+               :value="darkMode ? 'light_mode' : 'dark_mode'"
                color="#2e2c6b" />
     </mu-list-item>
   
@@ -53,13 +59,21 @@ export default {
   name: 'sidebar',
   computed: mapState({
     sidebar: 'sidebar',
-    self: state => state.data.self
+    self: state => state.data.self,
+    darkMode: 'darkMode'
   }),
   methods: {
-    ...mapMutations(['showSidebar', 'showPersonindex']),
+    ...mapMutations(['showSidebar', 'showPersonindex', 'toggleDarkMode']),
     showPersonindex_x() {
       this.showSidebar()
       this.showPersonindex()
+    },
+    toggleDarkMode_x() {
+      this.toggleDarkMode()
+    },
+    goToAlbum() {
+      this.showSidebar()
+      this.$router.push('/album')
     }
   }
 }
