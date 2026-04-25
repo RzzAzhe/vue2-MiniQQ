@@ -1,35 +1,27 @@
 <template>
   <div class="friend">
-  
+
     <div class="title-1">
       <mu-icon value="assignment_ind" />
       <span class="text">同步手机通讯录！</span>
       <mu-icon-button icon="chevron_right" />
     </div>
-  
+
     <div class="tab">
-      <!--观赏性-->
-      <mu-tabs>
-        <mu-tab value="tab1"
-                icon="person_add"
-                title="新朋友"
-                iconClass="i-1"
-                titleClass="t-1"
-                disabled/>
-        <mu-tab value="tab2"
-                icon="people"
-                title="群聊"
-                iconClass="i-2"
-                titleClass="t-1"
-                disabled/>
-        <mu-tab value="tab3"
-                icon="person"
-                title="公众号"
-                iconClass="i-3"
-                titleClass="t-1"
-                disabled/>
-      </mu-tabs>
-  
+      <div class="tabs-container">
+        <div class="tab-item" @click="handleAddFriend">
+          <mu-icon value="person_add" class="i-1" />
+          <span class="tab-title t-1">新朋友</span>
+        </div>
+        <div class="tab-item" @click="handleShowGroups">
+          <mu-icon value="people" class="i-2" />
+          <span class="tab-title t-1">群聊</span>
+        </div>
+        <div class="tab-item">
+          <mu-icon value="person" class="i-3" />
+          <span class="tab-title t-1">公众号</span>
+        </div>
+      </div>
     </div>
     <div class="title-2">
       <span style="color: rgba(0, 0, 0, .8)">我的设备</span>
@@ -76,6 +68,8 @@
   </div>
 </template>
 <script>
+import { mapMutations } from 'vuex'
+
 export default {
   name: 'friend',
   computed: {
@@ -85,10 +79,17 @@ export default {
     }
   },
   methods: {
+    ...mapMutations(['showAddFriend', 'showGroups', 'getActiveId', 'showPersonindex']),
     // 点击展示个人主页
     showPersonindex(e) {
-      this.$store.commit('getActiveId', { activeId: e })
-      this.$store.commit('showPersonindex')
+      this.getActiveId({ activeId: e })
+      this.showPersonindex()
+    },
+    handleAddFriend() {
+      this.showAddFriend()
+    },
+    handleShowGroups() {
+      this.showGroups()
     }
   }
 }
@@ -124,9 +125,24 @@ export default {
     height: 12vh
     overflow:hidden
     background: color-w
-    .mu-tabs
-      background:color-w
-      color:color-b
+    .tabs-container
+      display: flex
+      justify-content: space-around
+      align-items: center
+      height: 100%
+      background: color-w
+    .tab-item
+      display: flex
+      flex-direction: column
+      align-items: center
+      justify-content: center
+      cursor: pointer
+      flex: 1
+      height: 100%
+    .tab-title
+      font-size: 12px
+      margin-top: 4px
+      color: #333
   .title-2
     padding-left:4vw
     height: 6vh

@@ -3,7 +3,9 @@ import {
   STORAGE_KEY_MESSAGE_LIST,
   STORAGE_KEY_DRAFTS,
   STORAGE_KEY_DARK_MODE,
-  STORAGE_KEY_ALBUM
+  STORAGE_KEY_ALBUM,
+  STORAGE_KEY_GROUPS,
+  STORAGE_KEY_AVAILABLE_FRIENDS
 } from './store'
 
 function saveToStorage(key, value) {
@@ -56,6 +58,18 @@ const mutations = {
   },
   showSearch: (state) => {
     state.search = !state.search
+  },
+  showCreateGroup: (state) => {
+    state.createGroup = !state.createGroup
+  },
+  showAddFriend: (state) => {
+    state.addFriend = !state.addFriend
+  },
+  showGroups: (state) => {
+    state.showGroups = !state.showGroups
+  },
+  getActiveGroupId: (state, { activeGroupId }) => {
+    state.activeGroupId = activeGroupId
   },
   getData: (state, data) => {
     state.data = data
@@ -135,6 +149,88 @@ const mutations = {
       state.album.splice(index, 1)
     }
     saveToStorage(STORAGE_KEY_ALBUM, state.album)
+  },
+  createGroup(state, { groupName, memberIds }) {
+    const groupId = Date.now()
+    const members = state.data.friends.filter(friend => memberIds.includes(friend._id))
+
+    const newGroup = {
+      _id: groupId,
+      name: groupName,
+      avatar: '/static/images/lazy.jpg',
+      members: members,
+      createTime: new Date().toISOString(),
+      isGroup: true
+    }
+
+    state.groups.push(newGroup)
+    saveToStorage(STORAGE_KEY_GROUPS, state.groups)
+
+    const groupMessage = {
+      _id: groupId,
+      list: [{ _id: 0, message: `群聊"${groupName}"创建成功`, time: formatTime(Date.now()), timestamp: Date.now() }],
+      unreadCount: 0,
+      isGroup: true
+    }
+    state.groupMessageList.push(groupMessage)
+    saveToStorage('vue2-miniqq-groupMessageList', state.groupMessageList)
+  },
+  addFriend(state, { friendId }) {
+    const friend = state.availableFriends.find(f => f._id === friendId)
+    if (friend) {
+      const index = state.availableFriends.findIndex(f => f._id === friendId)
+      if (index !== -1) {
+        state.availableFriends.splice(index, 1)
+      }
+
+      state.data.friends.push({ ...friend })
+      saveToStorage(STORAGE_KEY_AVAILABLE_FRIENDS, state.availableFriends)
+
+      const messageItem = {
+        _id: friend._id,
+        list: [{ _id: friend._id, message: '你已添加了' + friend.name + '，现在可以开始聊天了', time: formatTime(Date.now()), timestamp: Date.now() }],
+        unreadCount: 1
+      }
+      state.messageList.push(messageItem)
+      saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
+    }
+  },
+  changeGroupList(state, obj) {
+    const timestamp = Date.now()
+    const time = formatTime(timestamp)
+
+    if (obj.self) {
+      state.groupMessageList.forEach((item) => {
+        if (item._id === obj._id) {
+          item.list.push({ _id: 0, message: obj.message, time, timestamp })
+        }
+      })
+    } else {
+      state.groupMessageList.forEach((item) => {
+        if (item._id === obj._id) {
+          item.list.push({ _id: obj._id, message: obj.message, time, timestamp })
+          if (state.activeGroupId !== obj._id) {
+            item.unreadCount += 1
+          }
+        }
+      })
+    }
+    saveToStorage('vue2-miniqq-groupMessageList', state.groupMessageList)
+  },
+  markGroupAsRead(state, { _id }) {
+    state.groupMessageList.forEach((item) => {
+      if (item._id === _id) {
+        item.unreadCount = 0
+      }
+    })
+    saveToStorage('vue2-miniqq-groupMessageList', state.groupMessageList)
+  },
+  removeGroupMessage(state, { _id }) {
+    const index = state.groupMessageList.findIndex(item => item._id === _id)
+    if (index !== -1) {
+      state.groupMessageList.splice(index, 1)
+    }
+    saveToStorage('vue2-miniqq-groupMessageList', state.groupMessageList)
   }
 }
 

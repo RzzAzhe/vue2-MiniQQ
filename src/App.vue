@@ -32,6 +32,21 @@
     <transition name="fade">
       <my-search v-if="search"></my-search>
     </transition>
+
+    <transition name="slide-right">
+      <my-create-group class="my-create-group"
+                       v-if="createGroup"></my-create-group>
+    </transition>
+
+    <transition name="slide-right">
+      <my-add-friend class="my-add-friend"
+                     v-if="addFriend"></my-add-friend>
+    </transition>
+
+    <transition name="slide-right">
+      <my-show-groups class="my-show-groups"
+                      v-if="showGroups"></my-show-groups>
+    </transition>
   
   </div>
 </template>
@@ -45,6 +60,9 @@ import myDialog from './components/dialog/dialog'
 import mySidebar from './components/sidebar/sidebar'
 import myPersonindex from './components/personindex/personindex'
 import mySearch from './components/search/search'
+import myCreateGroup from './components/creategroup/create-group'
+import myAddFriend from './components/addfriend/add-friend'
+import myShowGroups from './components/showgroups/show-groups'
 
 export default {
   name: 'app',
@@ -54,10 +72,13 @@ export default {
     myDialog,
     mySidebar,
     myPersonindex,
-    mySearch
+    mySearch,
+    myCreateGroup,
+    myAddFriend,
+    myShowGroups
   },
   // mapState是vuex的方法之一
-  computed: mapState(['dialog', 'personindex', 'search']),
+  computed: mapState(['dialog', 'personindex', 'search', 'createGroup', 'addFriend', 'showGroups']),
   methods: {
     // 点击左侧打开侧边栏
     showSidebar(flag) {
