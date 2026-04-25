@@ -15,11 +15,11 @@
                        @keyup.enter.native="handleSearch">
           <mu-icon value="search" slot="prefix" color="#999" />
         </mu-text-field>
-        <mu-button flat
+        <mu-flat-button
                    @click="handleSearch"
                    style="margin-top: 8px">
           搜索
-        </mu-button>
+        </mu-flat-button>
       </div>
 
       <div class="result-section" v-if="searchResults.length > 0">
@@ -33,13 +33,13 @@
                           :disableRipple="true">
               <mu-avatar :src="item.avatar"
                          slot="leftAvatar" />
-              <mu-button flat
+              <mu-flat-button
                          slot="right"
                          :disabled="isAlreadyFriend(item._id)"
                          @click="handleAddFriend(item)"
                          :class="{ 'btn-add': !isAlreadyFriend(item._id) }">
                 {{isAlreadyFriend(item._id) ? '已添加' : '添加'}}
-              </mu-button>
+              </mu-flat-button>
             </mu-list-item>
             <mu-divider inset/>
           </div>
@@ -57,13 +57,13 @@
                           :disableRipple="true">
               <mu-avatar :src="item.avatar"
                          slot="leftAvatar" />
-              <mu-button flat
+              <mu-flat-button
                          slot="right"
                          :disabled="isAlreadyFriend(item._id)"
                          @click="handleAddFriend(item)"
                          :class="{ 'btn-add': !isAlreadyFriend(item._id) }">
                 {{isAlreadyFriend(item._id) ? '已添加' : '添加'}}
-              </mu-button>
+              </mu-flat-button>
             </mu-list-item>
             <mu-divider inset/>
           </div>
