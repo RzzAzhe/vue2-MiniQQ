@@ -184,16 +184,22 @@ const mutations = {
         state.availableFriends.splice(index, 1)
       }
 
-      state.data.friends.push({ ...friend })
+      const isAlreadyFriend = state.data.friends.some(f => f._id === friendId)
+      if (!isAlreadyFriend) {
+        state.data.friends.push({ ...friend })
+      }
       saveToStorage(STORAGE_KEY_AVAILABLE_FRIENDS, state.availableFriends)
 
-      const messageItem = {
-        _id: friend._id,
-        list: [{ _id: friend._id, message: '你已添加了' + friend.name + '，现在可以开始聊天了', time: formatTime(Date.now()), timestamp: Date.now() }],
-        unreadCount: 1
+      const existingMessage = state.messageList.find(m => m._id === friend._id)
+      if (!existingMessage) {
+        const messageItem = {
+          _id: friend._id,
+          list: [{ _id: friend._id, message: '你已添加了' + friend.name + '，现在可以开始聊天了', time: formatTime(Date.now()), timestamp: Date.now() }],
+          unreadCount: 1
+        }
+        state.messageList.push(messageItem)
+        saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
       }
-      state.messageList.push(messageItem)
-      saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
     }
   },
   changeGroupList(state, obj) {
