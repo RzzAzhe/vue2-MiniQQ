@@ -41,6 +41,21 @@ export default {
       return x
     }
   },
+  watch: {
+    '$route': {
+      immediate: true,
+      handler(route) {
+        const path = route.path
+        if (path === '/message') {
+          this.bottomNav = 'message'
+        } else if (path === '/friends') {
+          this.bottomNav = 'friends'
+        } else if (path === '/discover' || path === '/nearby' || path === '/moments' || path === '/album') {
+          this.bottomNav = 'discover'
+        }
+      }
+    }
+  },
   methods: {
     // 点击按钮
     handleChange(val) {

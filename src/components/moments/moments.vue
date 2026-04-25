@@ -43,10 +43,10 @@
               v-model="commentText"
               placeholder="评论..."
               :fullWidth="true"
-              :underLineColor="color-b"
+              underLineColor="#2e2c6b"
               @keyup.enter="addComment(index)"
             />
-            <mu-button flat color="primary" @click="addComment(index)">发送</mu-button>
+            <mu-flat-button color="primary" @click="addComment(index)">发送</mu-flat-button>
           </div>
         </div>
       </div>
