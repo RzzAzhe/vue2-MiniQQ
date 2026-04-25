@@ -13,6 +13,7 @@ const STORAGE_KEY_DARK_MODE = 'vue2-miniqq-darkMode'
 const STORAGE_KEY_ALBUM = 'vue2-miniqq-album'
 const STORAGE_KEY_GROUPS = 'vue2-miniqq-groups'
 const STORAGE_KEY_AVAILABLE_FRIENDS = 'vue2-miniqq-availableFriends'
+const STORAGE_KEY_MOMENTS = 'vue2-miniqq-moments'
 
 function loadFromStorage(key, defaultValue) {
   try {
@@ -56,6 +57,57 @@ const defaultAvailableFriends = [
   }
 ]
 
+const defaultMoments = [
+  {
+    id: 1,
+    avatar: '/static/images/avatar1.jpg',
+    name: '李明',
+    content: '今天天气真好，适合出去走走！生活不止眼前的苟且，还有诗和远方。',
+    images: [],
+    time: '10:30',
+    likes: ['王芳', '陈静'],
+    comments: [
+      { name: '王芳', content: '确实是个好天气！', time: '10:35' },
+      { name: '陈静', content: '周末一起去公园吧', time: '10:40' }
+    ]
+  },
+  {
+    id: 2,
+    avatar: '/static/images/avatar2.jpg',
+    name: '王芳',
+    content: '新做的蛋糕，味道还不错哦～',
+    images: ['/static/images/avatar.jpg'],
+    time: '昨天 18:20',
+    likes: ['李明'],
+    comments: [
+      { name: '李明', content: '看起来很好吃！下次教我', time: '昨天 19:00' }
+    ]
+  },
+  {
+    id: 3,
+    avatar: '/static/images/avatar3.jpg',
+    name: '陈静',
+    content: '读完了这本书，收获很大。推荐给大家！《深入理解计算机系统》真的是经典之作，值得反复研读。',
+    images: [],
+    time: '04/20 09:15',
+    likes: [],
+    comments: []
+  },
+  {
+    id: 4,
+    avatar: '/static/images/avatar.jpg',
+    name: '张小凡',
+    content: '分享一下今天的美景～',
+    images: ['/static/images/avatar1.jpg', '/static/images/avatar2.jpg', '/static/images/avatar3.jpg'],
+    time: '04/19 15:30',
+    likes: ['李明', '王芳', '陈静'],
+    comments: [
+      { name: '李明', content: '太美了！这是哪里？', time: '04/19 16:00' },
+      { name: '王芳', content: '下次带我一起去', time: '04/19 16:30' }
+    ]
+  }
+]
+
 let state = {
   dialog: false,
   sidebar: {
@@ -79,7 +131,8 @@ let state = {
   groupMessageList: loadFromStorage('vue2-miniqq-groupMessageList', []),
   drafts: loadFromStorage(STORAGE_KEY_DRAFTS, {}),
   darkMode: loadFromStorage(STORAGE_KEY_DARK_MODE, false),
-  album: loadFromStorage(STORAGE_KEY_ALBUM, [])
+  album: loadFromStorage(STORAGE_KEY_ALBUM, []),
+  moments: loadFromStorage(STORAGE_KEY_MOMENTS, defaultMoments)
 }
 
 export default new Vuex.Store({
@@ -96,5 +149,6 @@ export {
   STORAGE_KEY_DARK_MODE,
   STORAGE_KEY_ALBUM,
   STORAGE_KEY_GROUPS,
-  STORAGE_KEY_AVAILABLE_FRIENDS
+  STORAGE_KEY_AVAILABLE_FRIENDS,
+  STORAGE_KEY_MOMENTS
 }

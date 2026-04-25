@@ -1,24 +1,21 @@
 <template>
   <div class="friend">
-  
+
     <div class="gap"></div>
-  
+
     <div class="tab">
-      <!--观赏性-->
-      <mu-tabs>
-        <mu-tab value="tab1"
+      <mu-tabs v-model="activeTab" @change="handleTabChange">
+        <mu-tab value="moments"
                 icon="star"
                 title="朋友圈"
                 iconClass="ii-1"
-                titleClass="t-1"
-                disabled/>
-        <mu-tab value="tab2"
+                titleClass="t-1"/>
+        <mu-tab value="nearby"
                 icon="location_on"
                 title="附近"
                 iconClass="ii-2"
-                titleClass="t-1"
-                disabled/>
-        <mu-tab value="tab3"
+                titleClass="t-1"/>
+        <mu-tab value="interest"
                 icon="terrain"
                 title="兴趣"
                 iconClass="ii-3"
@@ -26,7 +23,7 @@
                 disabled/>
       </mu-tabs>
     </div>
-  
+
     <div class="gap-1"></div>
     <mu-list>
       <div class="item">
@@ -99,7 +96,26 @@
 </template>
 <script>
 export default({
-  name: 'discover'
+  name: 'discover',
+  data() {
+    return {
+      activeTab: ''
+    }
+  },
+  methods: {
+    handleTabChange(value) {
+      if (value === 'moments') {
+        this.$router.push('/moments')
+      } else if (value === 'nearby') {
+        this.$router.push('/nearby')
+      }
+    }
+  },
+  beforeRouteEnter(to, from, next) {
+    next(vm => {
+      vm.activeTab = ''
+    })
+  }
 })
 </script>
 <style lang="stylus"  scoped>
