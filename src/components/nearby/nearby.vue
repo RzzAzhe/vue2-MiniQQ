@@ -51,12 +51,12 @@
         </div>
 
         <div class="panel-actions">
-          <mu-button flat color="primary" @click="handleAddFriend">
+          <mu-flat-button color="primary" @click="handleAddFriend">
             <mu-icon value="person_add" left />添加好友
-          </mu-button>
-          <mu-button flat color="primary" @click="handleChat" v-if="isFriend">
+          </mu-flat-button>
+          <mu-flat-button color="primary" @click="handleChat" v-if="isFriend">
             <mu-icon value="chat" left />开始聊天
-          </mu-button>
+          </mu-flat-button>
         </div>
       </div>
     </div>
