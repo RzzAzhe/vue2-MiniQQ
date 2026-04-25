@@ -2,26 +2,29 @@
   <div class="top-wrap">
     <mu-appbar class="top-nav"
                :zDepth="0">
-  
-      <!--等待添加弹出层按钮-->
+
       <mu-avatar slot="left"
                  :src="avatar"
                  :size="30"
                  @click="showSidebar_x(true)" />
-  
+
       <div slot="default"
            class="title">
         <div class="title-item">{{headerTitle}}</div>
       </div>
-  
-      <!--<mu-icon-button icon="search"
-                              slot="right" />-->
-      <mu-icon slot="right"
-               value="search"
-               color="#2e2c6b"
-               @click="showSearch" />
+
+      <div class="right-icons" slot="right">
+        <mu-icon value="search"
+                 color="#2e2c6b"
+                 @click="showSearch" />
+        <mu-icon v-if="headerTitle === '消息'"
+                 value="add"
+                 color="#2e2c6b"
+                 class="add-icon"
+                 @click="showCreateGroup" />
+      </div>
     </mu-appbar>
-  
+
   </div>
 </template>
 
@@ -34,7 +37,7 @@ export default {
     headerTitle: 'headerTitle'
   }),
   methods: {
-    ...mapMutations(['showSidebar', 'showSearch']),
+    ...mapMutations(['showSidebar', 'showSearch', 'showCreateGroup']),
     showSidebar_x(flag) {
       this.showSidebar({ flag })
     }
@@ -67,6 +70,14 @@ export default {
         font-weight: 500
         background: color-b
         color: color-w
-    
+    .right-icons
+      display: flex
+      align-items: center
+      padding-right: 12px
+      .mu-icon
+        cursor: pointer
+        margin-left: 16px
+      .add-icon
+        font-size: 24px
 </style>
 

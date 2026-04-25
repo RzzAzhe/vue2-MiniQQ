@@ -1,33 +1,35 @@
 <template>
-  <mu-list v-if="isAjax && nowMessageList && nowMessageList.length > 0">
-    <div v-for="(item, index) of nowMessageList"
-         :class="[{swipeleft: isSwipe[index]},'wrap']"
-         @click="getActiveId_x(item._id)"
-         ref="child"
-         :key="item._id">
-  
-      <mu-list-item :title="getFriendName(item)"
-                    :describeLine="1"
-                    :disableRipple="true"
-                    class="list-item">
-        <mu-avatar :src="getAvatar(item)"
-                   slot="leftAvatar" />
-        <span slot="describe">
-          <span v-if="drafts[item._id]" style="color: #ff9800">[草稿] </span>
-          <span style="color: rgba(0, 0, 0, .5)">{{getLastMessage(item)}}</span>
-        </span>
-        <div class="item-right"
-             slot="right">
-          <span class="time">{{getLastTime(item)}}</span>
-          <mu-badge v-if="item.unreadCount > 0" :content="`${item.unreadCount}`" />
-        </div>
-      </mu-list-item>
-      <div class="delete"
-           @click.stop="removeM(item._id)">删除</div>
+  <div>
+    <mu-list v-if="isAjax && allMessageList && allMessageList.length > 0">
+      <div v-for="(item, index) of allMessageList"
+           :class="[{swipeleft: isSwipe[index]},'wrap']"
+           @click="handleItemClick(item)"
+           ref="child"
+           :key="`${item.isGroup ? 'g' : 'f'}_${item._id}`">
+
+        <mu-list-item :title="getItemName(item)"
+                      :describeLine="1"
+                      :disableRipple="true"
+                      class="list-item">
+          <mu-avatar :src="getItemAvatar(item)"
+                     slot="leftAvatar" />
+          <span slot="describe">
+            <span v-if="drafts[item._id]" style="color: #ff9800">[草稿] </span>
+            <span style="color: rgba(0, 0, 0, .5)">{{getLastMessage(item)}}</span>
+          </span>
+          <div class="item-right"
+               slot="right">
+            <span class="time">{{getLastTime(item)}}</span>
+            <mu-badge v-if="item.unreadCount > 0" :content="`${item.unreadCount}`" />
+          </div>
+        </mu-list-item>
+        <div class="delete"
+             @click.stop="removeItem(item)">删除</div>
+      </div>
+    </mu-list>
+    <div v-else-if="isAjax" class="empty-message">
+      <p>暂无消息</p>
     </div>
-  </mu-list>
-  <div v-else-if="isAjax" class="empty-message">
-    <p>暂无消息</p>
   </div>
 </template>
 <script>
@@ -41,11 +43,26 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['nowMessageList']),
-    ...mapState(['isAjax', 'drafts'])
+    ...mapGetters(['nowMessageList', 'nowGroupMessageList']),
+    ...mapState(['isAjax', 'drafts']),
+    allMessageList() {
+      const friendList = this.nowMessageList.map(item => ({
+        ...item,
+        isGroup: false
+      }))
+      const groupList = this.nowGroupMessageList.map(item => ({
+        ...item,
+        isGroup: true
+      }))
+      return [...friendList, ...groupList].sort((a, b) => {
+        const aTime = a.list && a.list.length > 0 ? a.list[a.list.length - 1].timestamp : 0
+        const bTime = b.list && b.list.length > 0 ? b.list[b.list.length - 1].timestamp : 0
+        return bTime - aTime
+      })
+    }
   },
   watch: {
-    nowMessageList: {
+    allMessageList: {
       immediate: true,
       handler(newList) {
         this.isSwipe = newList.map(() => false)
@@ -53,11 +70,17 @@ export default {
     }
   },
   methods: {
-    ...mapMutations(['showDialog', 'getActiveId', 'zeroRemove', 'removeMessage', 'markAsRead']),
-    getFriendName(item) {
+    ...mapMutations(['showDialog', 'getActiveId', 'zeroRemove', 'removeMessage', 'markAsRead', 'getActiveGroupId', 'markGroupAsRead']),
+    getItemName(item) {
+      if (item.isGroup) {
+        return (item.group && item.group.name) || '群聊'
+      }
       return (item.friend && item.friend.name) || '未知'
     },
-    getAvatar(item) {
+    getItemAvatar(item) {
+      if (item.isGroup) {
+        return (item.group && item.group.avatar) || '/static/images/lazy.jpg'
+      }
       return (item.friend && item.friend.avatar) || '/static/images/lazy.jpg'
     },
     getLastMessage(item) {
@@ -75,13 +98,22 @@ export default {
       }
       return ''
     },
-    getActiveId_x(id) {
-      this.getActiveId({ activeId: id })
-      this.markAsRead({ _id: id })
+    handleItemClick(item) {
+      if (item.isGroup) {
+        this.getActiveGroupId({ activeGroupId: item._id })
+        this.markGroupAsRead({ _id: item._id })
+      } else {
+        this.getActiveId({ activeId: item._id })
+        this.markAsRead({ _id: item._id })
+      }
       this.showDialog()
     },
-    removeM(_id) {
-      this.removeMessage({ _id })
+    removeItem(item) {
+      if (item.isGroup) {
+        this.$store.commit('removeGroupMessage', { _id: item._id })
+      } else {
+        this.removeMessage({ _id: item._id })
+      }
     },
     initSwipe() {
       if (!this.$refs.child || this.$refs.child.length === 0) {

@@ -11,6 +11,8 @@ const STORAGE_KEY_MESSAGE_LIST_FB = 'vue2-miniqq-messageListFB'
 const STORAGE_KEY_DRAFTS = 'vue2-miniqq-drafts'
 const STORAGE_KEY_DARK_MODE = 'vue2-miniqq-darkMode'
 const STORAGE_KEY_ALBUM = 'vue2-miniqq-album'
+const STORAGE_KEY_GROUPS = 'vue2-miniqq-groups'
+const STORAGE_KEY_AVAILABLE_FRIENDS = 'vue2-miniqq-availableFriends'
 
 function loadFromStorage(key, defaultValue) {
   try {
@@ -40,6 +42,20 @@ const defaultMessageList = [
   }
 ]
 
+const defaultAvailableFriends = [
+  {
+    _id: 101,
+    avatar: '/static/images/lazy.jpg',
+    name: '新朋友',
+    gender: '男',
+    email: 'newfriend@qq.com',
+    phone: '13800138000',
+    address: '北京市',
+    explain: '新朋友测试用户',
+    about: '这是一个用于测试添加新朋友功能的固定数据。'
+  }
+]
+
 let state = {
   dialog: false,
   sidebar: {
@@ -48,12 +64,19 @@ let state = {
   },
   personindex: false,
   search: false,
+  createGroup: false,
+  addFriend: false,
+  showGroups: false,
   headerTitle: '消息',
   data: { self: {}, friends: [] },
+  groups: loadFromStorage(STORAGE_KEY_GROUPS, []),
+  availableFriends: loadFromStorage(STORAGE_KEY_AVAILABLE_FRIENDS, defaultAvailableFriends),
   isAjax: false,
   activeId: 0,
+  activeGroupId: 0,
   messageList: loadFromStorage(STORAGE_KEY_MESSAGE_LIST, defaultMessageList),
   messageListFB: loadFromStorage(STORAGE_KEY_MESSAGE_LIST_FB, defaultMessageList),
+  groupMessageList: loadFromStorage('vue2-miniqq-groupMessageList', []),
   drafts: loadFromStorage(STORAGE_KEY_DRAFTS, {}),
   darkMode: loadFromStorage(STORAGE_KEY_DARK_MODE, false),
   album: loadFromStorage(STORAGE_KEY_ALBUM, [])
@@ -71,5 +94,7 @@ export {
   STORAGE_KEY_MESSAGE_LIST_FB,
   STORAGE_KEY_DRAFTS,
   STORAGE_KEY_DARK_MODE,
-  STORAGE_KEY_ALBUM
+  STORAGE_KEY_ALBUM,
+  STORAGE_KEY_GROUPS,
+  STORAGE_KEY_AVAILABLE_FRIENDS
 }
