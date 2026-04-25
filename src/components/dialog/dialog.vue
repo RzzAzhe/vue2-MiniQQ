@@ -83,7 +83,7 @@ import { mapState, mapMutations } from 'vuex'
 import myDialogue from './dialogue'
 
 export default {
-  name: 'dialog',
+  name: 'chatDialog',
   components: {
     myDialogue
   },
