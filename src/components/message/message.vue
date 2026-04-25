@@ -12,19 +12,15 @@
                     :describeLine="1"
                     :disableRipple="true"
                     class="list-item">
-        <!--头像-->
         <mu-avatar :src="item.friend.avatar"
                    slot="leftAvatar" />
-        <!--预览信息-->
         <span slot="describe">
-                        <span style="color: rgba(0, 0, 0, .5)">{{item.list[item.list.length-1].message}}</span>
+          <span v-if="drafts[item._id]" style="color: #ff9800">[草稿] </span>
+          <span style="color: rgba(0, 0, 0, .5)">{{drafts[item._id] || item.list[item.list.length-1].message}}</span>
         </span>
-        <!--时间与待处理-->
         <div class="item-right"
              slot="right">
-          <!--获取到当前聊天队列，最后一条内容的time-->
           <span class="time">{{item.list[item.list.length-1].time}}</span>
-          <!--未读消息数-->
           <mu-badge v-if="item.unreadCount > 0" :content="`${item.unreadCount}`" />
         </div>
       </mu-list-item>
@@ -49,8 +45,7 @@ export default {
   },
   computed: {
     ...mapGetters(['nowMessageList']),
-    // ajax是否已经结束
-    ...mapState(['isAjax'])
+    ...mapState(['isAjax', 'drafts'])
   },
   methods: {
     ...mapMutations(['showDialog', 'getActiveId', 'zeroRemove', 'removeMessage', 'markAsRead']),

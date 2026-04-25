@@ -194,7 +194,8 @@ export default {
   computed: {
     ...mapState({
       self: state => state.data.self,
-      headerTitle: 'headerTitle'
+      headerTitle: 'headerTitle',
+      drafts: 'drafts'
     }),
     userData() {
       return {
@@ -203,14 +204,32 @@ export default {
       }
     }
   },
+  watch: {
+    '$store.state.activeId': {
+      immediate: true,
+      handler(newId) {
+        if (newId > 0 && this.drafts[newId]) {
+          this.value = this.drafts[newId]
+        } else {
+          this.value = ''
+        }
+      }
+    }
+  },
   methods: {
-    ...mapMutations(['showDialog', 'getActiveId', 'showPersonindex']),
+    ...mapMutations(['showDialog', 'getActiveId', 'showPersonindex', 'saveDraft']),
     showDialog_x() {
+      if (this.userData.friend && this.userData.friend._id) {
+        this.saveDraft({ _id: this.userData.friend._id, content: this.value })
+      }
       this.showDialog()
       this.getActiveId({ activeId: 0 })
       this.$router.push(this.headerTitle)
     },
     showPersonindex_x() {
+      if (this.userData.friend && this.userData.friend._id) {
+        this.saveDraft({ _id: this.userData.friend._id, content: this.value })
+      }
       this.showDialog()
       this.showPersonindex()
       this.$router.push(this.headerTitle)
@@ -222,6 +241,7 @@ export default {
           message: this.value,
           that: this
         })
+        this.saveDraft({ _id: this.userData.friend._id, content: '' })
       } else {
         console.log('不能为空')
       }

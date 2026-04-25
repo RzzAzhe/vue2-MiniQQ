@@ -3,71 +3,73 @@ import Vuex from 'vuex'
 import mutations from './mutations'
 import getters from './getters'
 import actions from './actions'
-// 注册vuex
+
 Vue.use(Vuex)
 
-// 初始化一些常用数据，根据vue的理念，使用到的数据都必须先进行初始化设置。
+const STORAGE_KEY_MESSAGE_LIST = 'vue2-miniqq-messageList'
+const STORAGE_KEY_MESSAGE_LIST_FB = 'vue2-miniqq-messageListFB'
+const STORAGE_KEY_DRAFTS = 'vue2-miniqq-drafts'
+const STORAGE_KEY_DARK_MODE = 'vue2-miniqq-darkMode'
+const STORAGE_KEY_ALBUM = 'vue2-miniqq-album'
+
+function loadFromStorage(key, defaultValue) {
+  try {
+    const stored = localStorage.getItem(key)
+    if (stored) {
+      return JSON.parse(stored)
+    }
+  } catch (e) {
+    console.error('Failed to load from localStorage:', e)
+  }
+  return defaultValue
+}
+
+const defaultMessageList = [
+  {
+    _id: 1,
+    list: [{ _id: 1, message: '你可以和我聊天', time: '4:28', timestamp: Date.now() - 86400000 }],
+    unreadCount: 1
+  }, {
+    _id: 2,
+    list: [{ _id: 2, message: '我会讲笑话哦', time: '9:50', timestamp: Date.now() - 172800000 }],
+    unreadCount: 1
+  }, {
+    _id: 3,
+    list: [{ _id: 3, message: '请问你要来点兔子吗', time: '3:12', timestamp: Date.now() - 259200000 }],
+    unreadCount: 1
+  }
+]
+
 let state = {
-  // 对话框
   dialog: false,
-  // 侧边栏
   sidebar: {
     open: false,
     docked: true
   },
-  // 用户主页
   personindex: false,
-  // 搜索框
   search: false,
-  // 导航栏标题
   headerTitle: '消息',
-  // 初始化基础数据
   data: { self: {}, friends: [] },
-  // ajax请求数据是否结束
   isAjax: false,
-  // 当前被选中或者在聊天中的friend的_id
   activeId: 0,
-  // 聊天队列，这里为每个朋友添加了一个聊天队列，偷懒写法，如果有需要可以改成动态添加
-  // _id是作为聊天队列的标记，list是聊天内容，list里的数据格式{_id:xx, message:xxx},组件内会根据_id来将对话插入
-  // 到左边，还是右边，判断message是自己还是ai发出的
-  // unreadCount: 未读消息数，初始化为1（每个会话默认有一条未读消息）
-  messageList: [
-    {
-      _id: 1,
-      list: [{ _id: 1, message: '你可以和我聊天', time: '4:28' }],
-      unreadCount: 1
-    }, {
-      _id: 2,
-      list: [{ _id: 2, message: '我会讲笑话哦', time: '9:50' }],
-      unreadCount: 1
-    }, {
-      _id: 3,
-      list: [{ _id: 3, message: '请问你要来点兔子吗', time: '3:12' }],
-      unreadCount: 1
-    }
-  ],
-  // 消息队列副本，由于没有数据库，所以采用这样折中的方法
-  messageListFB: [
-    {
-      _id: 1,
-      list: [{ _id: 1, message: '你可以和我聊天', time: '4:28' }],
-      unreadCount: 1
-    }, {
-      _id: 2,
-      list: [{ _id: 2, message: '我会讲笑话哦', time: '9:50' }],
-      unreadCount: 1
-    }, {
-      _id: 3,
-      list: [{ _id: 3, message: '请问你要来点兔子吗', time: '3:12' }],
-      unreadCount: 1
-    }
-  ]
+  messageList: loadFromStorage(STORAGE_KEY_MESSAGE_LIST, defaultMessageList),
+  messageListFB: loadFromStorage(STORAGE_KEY_MESSAGE_LIST_FB, defaultMessageList),
+  drafts: loadFromStorage(STORAGE_KEY_DRAFTS, {}),
+  darkMode: loadFromStorage(STORAGE_KEY_DARK_MODE, false),
+  album: loadFromStorage(STORAGE_KEY_ALBUM, [])
 }
 
-// 导出一个新生成的Store对象
 export default new Vuex.Store({
   state,
   mutations,
   actions,
   getters
 })
+
+export {
+  STORAGE_KEY_MESSAGE_LIST,
+  STORAGE_KEY_MESSAGE_LIST_FB,
+  STORAGE_KEY_DRAFTS,
+  STORAGE_KEY_DARK_MODE,
+  STORAGE_KEY_ALBUM
+}
