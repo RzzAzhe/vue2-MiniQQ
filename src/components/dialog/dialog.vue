@@ -224,7 +224,7 @@ export default {
       }
       this.showDialog()
       this.getActiveId({ activeId: 0 })
-      this.$router.push(this.headerTitle)
+      this.$router.push('/message')
     },
     showPersonindex_x() {
       if (this.userData.friend && this.userData.friend._id) {
@@ -232,7 +232,7 @@ export default {
       }
       this.showDialog()
       this.showPersonindex()
-      this.$router.push(this.headerTitle)
+      this.$router.push('/message')
     },
     sendValue() {
       if (this.value.length) {
