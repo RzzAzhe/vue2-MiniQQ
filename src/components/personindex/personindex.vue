@@ -3,7 +3,7 @@
     <div class="top"
          :style="{backgroundImage: `url(${userData.avatar})`}">
   
-      <mu-appbar title="name"
+      <mu-appbar title="个人资料"
                  :zDepth="0">
         <mu-icon-button icon="arrow_back"
                         slot="left"
@@ -22,17 +22,17 @@
       <mu-tabs :value="activeTab"
                @change="handleTabChange">
         <mu-tab value="tab1"
-                title="TAB ONE" />
+                title="基本资料" />
         <mu-tab value="tab2"
-                title="TAB TWO" />
+                title="动态" />
         <mu-tab value="tab3"
-                title="TAB ACTIVE" />
+                title="更多" />
       </mu-tabs>
     </div>
     <div class="content">
       <div class="item">
         <div v-if="activeTab === 'tab1'">
-          <mu-list-item title="Phone"
+          <mu-list-item title="电话"
                         :describeText="userData.phone"
                         disabled>
             <mu-icon value="voicemail"
@@ -44,7 +44,7 @@
   
       <div class="item">
         <div v-if="activeTab === 'tab1'">
-          <mu-list-item title="Region"
+          <mu-list-item title="地区"
                         :describeText="userData.address"
                         disabled>
             <mu-icon value="location_on"
@@ -56,7 +56,7 @@
   
       <div class="item">
         <div v-if="activeTab === 'tab1'">
-          <mu-list-item title="Birthday"
+          <mu-list-item title="生日"
                         :describeText="userData.birthday"
                         disabled>
             <mu-icon value="cake"
@@ -67,10 +67,10 @@
       </div>
   
       <div v-if="activeTab === 'tab2'">
-        <h1>制作中....</h1>
+        <h1>开发中...</h1>
       </div>
       <div v-if="activeTab === 'tab3'">
-        <h1>未完待续....</h1>
+        <h1>敬请期待...</h1>
       </div>
     </div>
   

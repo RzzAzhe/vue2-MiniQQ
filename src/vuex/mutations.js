@@ -61,9 +61,21 @@ const mutations = {
       state.messageList.forEach((item, index, arr) => {
         if (item._id === obj._id) {
           item.list.push({ ...obj, time })
+          // 如果当前不在对话中，增加未读计数
+          if (state.activeId !== obj._id) {
+            item.unreadCount += 1
+          }
         }
       })
     }
+  },
+  // 标记消息为已读
+  markAsRead: (state, { _id }) => {
+    state.messageList.forEach((item) => {
+      if (item._id === _id) {
+        item.unreadCount = 0
+      }
+    })
   },
   // 删除消息
   removeMessage(state, { _id }) {
