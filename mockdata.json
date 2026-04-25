@@ -2,50 +2,50 @@
     "self": {
         "_id": 0,
         "avatar": "/static/images/avatar.jpg",
-        "birthday": "20/4/96",
-        "name": "Vanessa Boyer",
-        "gender": "female",
-        "email": "vanessaboyer@genekom.com",
-        "phone": "136456780",
-        "address": "Nettie, Virginia, 5031",
-        "explain": "Ut excepteur consequat duis adipisicing ad elit.",
-        "about": "Esse esse pariatur sint irure fugiat anim anim magna irure qui. Sit nostrud veniam laboris ipsum voluptate ipsum dolore esse eiusmod sunt duis commodo ad. Dolor commodo Lorem proident excepteur quis magna proident duis adipisicing ea anim veniam aliquip ullamco. Ipsum fugiat Lorem id duis consequat aliquip proident aliquip in duis adipisicing. Qui ad est qui laborum reprehenderit occaecat nisi ad qui ullamco non.\r\n"
+        "birthday": "1996/4/20",
+        "name": "张小凡",
+        "gender": "女",
+        "email": "zhangxiaofan@qq.com",
+        "phone": "13645678090",
+        "address": "北京市朝阳区",
+        "explain": "生活不止眼前的苟且，还有诗和远方。",
+        "about": "热爱生活，热爱编程。喜欢旅行、阅读和音乐。相信每一天都是新的开始，保持积极乐观的心态面对生活中的挑战。\r\n"
     },
     "friend": [
         {   "_id": 1,
             "avatar": "/static/images/avatar1.jpg",
-            "birthday": "11/3/95",
-            "name": "Pate Tran",
-            "gender": "female",
-            "email": "patetran@genekom.com",
-            "phone": "178412313",
-            "address": "North Carolina, 2584",
-            "explain": "Dolore ea cupidatat deserunt nostrud officia est ",
-            "about": "Ullamco amet velit esse et duis deserunt ex in non eiusmod. Amet anim nisi aliqua minim aute consectetur amet fugiat labore in deserunt duis sunt. Deserunt tempor dolor in adipisicing irure magna in dolor magna exercitation Lorem et Lorem velit. Elit quis et proident ad aliquip qui aute anim eu minim deserunt excepteur. Mollit commodo sunt esse aute do. Quis non nisi id incididunt exercitation sint exercitation.\r\n"
+            "birthday": "1995/3/11",
+            "name": "李明",
+            "gender": "男",
+            "email": "liming@qq.com",
+            "phone": "17841231345",
+            "address": "上海市浦东新区",
+            "explain": "努力工作，快乐生活。",
+            "about": "一名前端开发者，热爱技术，喜欢分享。工作之余喜欢运动和看电影。相信技术能够改变世界，期待与志同道合的朋友一起成长。\r\n"
         },
         {   
             "_id": 2,
             "avatar": "/static/images/avatar2.jpg",
-            "birthday": "21/6/97",
-            "name": "Cardenas Burnett",
-            "gender": "female",
-            "email": "cardenasburnett@genekom.com",
-            "phone": "135523432",
-            "address": "Salix, Delaware, 442",
-            "explain": "Ipsum sit cupidatat dolore voluptate.",
-            "about": "Ea laboris magna ex nisi Lorem anim sint excepteur. Amet nostrud proident dolore ad enim amet ipsum deserunt fugiat duis nisi tempor. Ex id amet duis do nostrud deserunt fugiat. Velit reprehenderit nulla exercitation minim pariatur deserunt do nulla enim Lorem laboris nisi labore incididunt. Laboris proident aliquip in proident cupidatat eiusmod sint nisi sit. Mollit qui pariatur ut exercitation mollit cupidatat. Ad ex cillum voluptate consequat laboris cupidatat.\r\n"
+            "birthday": "1997/6/21",
+            "name": "王芳",
+            "gender": "女",
+            "email": "wangfang@qq.com",
+            "phone": "13552343267",
+            "address": "广州市天河区",
+            "explain": "每一天都是新的开始。",
+            "about": "产品经理，关注用户体验和产品设计。喜欢旅行和美食，认为生活需要仪式感。希望能够做出让用户真正喜欢的产品。\r\n"
         },
         {   
             "_id": 3,
             "avatar": "/static/images/avatar3.jpg",
-            "birthday": "3/3/99",
-            "name": "Imelda Horne",
-            "gender": "female",
-            "email": "imeldahorne@genekom.com",
-            "phone": "1581234219",
-            "address": "Coldiron, Palau, 7757",
-            "explain": "Voluptate ad fugiat magna ut cupidatat",
-            "about": "Irure consectetur do ea ea ex proident laborum ex dolore incididunt mollit fugiat. Lorem minim adipisicing labore cillum velit adipisicing. Laboris laboris proident esse deserunt enim exercitation eu qui pariatur excepteur ad Lorem enim veniam.\r\n"
+            "birthday": "1999/3/3",
+            "name": "陈静",
+            "gender": "女",
+            "email": "chenjing@qq.com",
+            "phone": "15812342198",
+            "address": "深圳市南山区",
+            "explain": "保持好奇心，不断学习。",
+            "about": "UI设计师，追求完美的视觉效果。喜欢摄影和绘画，热爱一切美好的事物。相信设计的力量能够让生活更美好。\r\n"
         }
     ]
 }

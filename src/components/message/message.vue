@@ -24,9 +24,8 @@
              slot="right">
           <!--获取到当前聊天队列，最后一条内容的time-->
           <span class="time">{{item.list[item.list.length-1].time}}</span>
-          <!--数据条数-->
-          <!--数据需求是为字符串-->
-          <mu-badge :content="`${item.list.length-1}`" />
+          <!--未读消息数-->
+          <mu-badge v-if="item.unreadCount > 0" :content="`${item.unreadCount}`" />
         </div>
       </mu-list-item>
       <!--分割线-->
@@ -54,10 +53,12 @@ export default {
     ...mapState(['isAjax'])
   },
   methods: {
-    ...mapMutations(['showDialog', 'getActiveId', 'zeroRemove', 'removeMessage']),
+    ...mapMutations(['showDialog', 'getActiveId', 'zeroRemove', 'removeMessage', 'markAsRead']),
     // 获取点击的friend的_id
     getActiveId_x(id) {
       this.getActiveId({ activeId: id })
+      // 标记为已读
+      this.markAsRead({ _id: id })
       this.showDialog()
     },
     // 删除信息
