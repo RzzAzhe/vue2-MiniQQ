@@ -21,7 +21,7 @@ const actions = {
       self, friends
     })
   },
-  // 聊天机器人
+  // 聊天机器人 - 好友消息
   sendValue: async ({ commit }, { _id, message, that }) => {
     // 声明一个变量用来储存等下ajax获取的数据
     let robotData = ''
@@ -48,6 +48,10 @@ const actions = {
     } else {
       commit('changeList', { _id, message: '暂不支持此类对话' })
     }
+  },
+  // 发送群聊消息（不使用机器人回复）
+  sendGroupValue: ({ commit }, { _id, message }) => {
+    commit('changeGroupList', { self: true, _id, message })
   }
 }
 
