@@ -1,6 +1,6 @@
 <template>
   <div class="dialog">
-    <mu-appbar :title="userData.friend ? userData.friend.name : '聊天'"
+    <mu-appbar :title="getTitle()"
                :zDepth="0">
       <mu-icon-button icon="arrow_back"
                       slot="left"
@@ -195,12 +195,27 @@ export default {
     ...mapState({
       self: state => state.data.self,
       headerTitle: 'headerTitle',
-      drafts: 'drafts'
+      drafts: 'drafts',
+      activeId: 'activeId',
+      activeGroupId: 'activeGroupId',
+      groups: 'groups'
     }),
+    isGroupChat() {
+      return this.activeGroupId > 0
+    },
     userData() {
+      if (this.isGroupChat) {
+        const group = this.groups.find(g => g._id === this.activeGroupId)
+        return {
+          self: this.self,
+          group: group,
+          isGroup: true
+        }
+      }
       return {
         self: this.self,
-        friend: this.$store.getters.friend
+        friend: this.$store.getters.friend,
+        isGroup: false
       }
     }
   },
@@ -210,24 +225,46 @@ export default {
       handler(newId) {
         if (newId > 0 && this.drafts[newId]) {
           this.value = this.drafts[newId]
-        } else {
+        } else if (this.activeGroupId <= 0) {
+          this.value = ''
+        }
+      }
+    },
+    '$store.state.activeGroupId': {
+      immediate: true,
+      handler(newGroupId) {
+        if (newGroupId > 0 && this.drafts[newGroupId]) {
+          this.value = this.drafts[newGroupId]
+        } else if (newGroupId > 0) {
           this.value = ''
         }
       }
     }
   },
   methods: {
-    ...mapMutations(['showDialog', 'getActiveId', 'showPersonindex', 'saveDraft']),
+    ...mapMutations(['showDialog', 'getActiveId', 'getActiveGroupId', 'showPersonindex', 'saveDraft']),
+    getTitle() {
+      if (this.isGroupChat) {
+        const group = this.groups.find(g => g._id === this.activeGroupId)
+        return group ? group.name : '群聊'
+      }
+      return this.userData.friend ? this.userData.friend.name : '聊天'
+    },
     showDialog_x() {
-      if (this.userData.friend && this.userData.friend._id) {
+      if (this.isGroupChat) {
+        this.saveDraft({ _id: this.activeGroupId, content: this.value })
+        this.getActiveGroupId({ activeGroupId: 0 })
+      } else if (this.userData.friend && this.userData.friend._id) {
         this.saveDraft({ _id: this.userData.friend._id, content: this.value })
+        this.getActiveId({ activeId: 0 })
       }
       this.showDialog()
-      this.getActiveId({ activeId: 0 })
       this.$router.push('/message')
     },
     showPersonindex_x() {
-      if (this.userData.friend && this.userData.friend._id) {
+      if (this.isGroupChat) {
+        this.saveDraft({ _id: this.activeGroupId, content: this.value })
+      } else if (this.userData.friend && this.userData.friend._id) {
         this.saveDraft({ _id: this.userData.friend._id, content: this.value })
       }
       this.showDialog()
@@ -236,12 +273,20 @@ export default {
     },
     sendValue() {
       if (this.value.length) {
-        this.$store.dispatch('sendValue', {
-          _id: this.userData.friend._id,
-          message: this.value,
-          that: this
-        })
-        this.saveDraft({ _id: this.userData.friend._id, content: '' })
+        if (this.isGroupChat) {
+          this.$store.dispatch('sendGroupValue', {
+            _id: this.activeGroupId,
+            message: this.value
+          })
+          this.saveDraft({ _id: this.activeGroupId, content: '' })
+        } else {
+          this.$store.dispatch('sendValue', {
+            _id: this.userData.friend._id,
+            message: this.value,
+            that: this
+          })
+          this.saveDraft({ _id: this.userData.friend._id, content: '' })
+        }
       } else {
         console.log('不能为空')
       }
