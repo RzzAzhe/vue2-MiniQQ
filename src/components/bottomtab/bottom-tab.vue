@@ -47,8 +47,13 @@ export default {
       this.bottomNav = val
       // 路由跳转至当前点击的页面
       this.$router.push(val)
-      // 改变title
-      this.$store.commit('changTitle', { title: val })
+      // 改变title，将路由路径映射为中文标题
+      const titleMap = {
+        message: '消息',
+        friends: '联系人',
+        discover: '动态'
+      }
+      this.$store.commit('changTitle', { title: titleMap[val] || val })
     }
   }
 }
