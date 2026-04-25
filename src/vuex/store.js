@@ -27,6 +27,22 @@ function loadFromStorage(key, defaultValue) {
   return defaultValue
 }
 
+function deduplicateById(list) {
+  if (!list || !Array.isArray(list)) {
+    return list
+  }
+  const seen = new Set()
+  return list.filter(item => {
+    if (item && item._id !== undefined) {
+      if (seen.has(item._id)) {
+        return false
+      }
+      seen.add(item._id)
+    }
+    return true
+  })
+}
+
 const defaultMessageList = [
   {
     _id: 1,
@@ -126,9 +142,9 @@ let state = {
   isAjax: false,
   activeId: 0,
   activeGroupId: 0,
-  messageList: loadFromStorage(STORAGE_KEY_MESSAGE_LIST, defaultMessageList),
-  messageListFB: loadFromStorage(STORAGE_KEY_MESSAGE_LIST_FB, defaultMessageList),
-  groupMessageList: loadFromStorage('vue2-miniqq-groupMessageList', []),
+  messageList: deduplicateById(loadFromStorage(STORAGE_KEY_MESSAGE_LIST, defaultMessageList)),
+  messageListFB: deduplicateById(loadFromStorage(STORAGE_KEY_MESSAGE_LIST_FB, defaultMessageList)),
+  groupMessageList: deduplicateById(loadFromStorage('vue2-miniqq-groupMessageList', [])),
   drafts: loadFromStorage(STORAGE_KEY_DRAFTS, {}),
   darkMode: loadFromStorage(STORAGE_KEY_DARK_MODE, false),
   album: loadFromStorage(STORAGE_KEY_ALBUM, []),
