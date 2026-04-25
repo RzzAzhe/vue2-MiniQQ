@@ -5,7 +5,8 @@ import {
   STORAGE_KEY_DARK_MODE,
   STORAGE_KEY_ALBUM,
   STORAGE_KEY_GROUPS,
-  STORAGE_KEY_AVAILABLE_FRIENDS
+  STORAGE_KEY_AVAILABLE_FRIENDS,
+  STORAGE_KEY_MOMENTS
 } from './store'
 
 function saveToStorage(key, value) {
@@ -231,6 +232,23 @@ const mutations = {
       state.groupMessageList.splice(index, 1)
     }
     saveToStorage('vue2-miniqq-groupMessageList', state.groupMessageList)
+  },
+  addMomentComment(state, { momentId, comment }) {
+    const moment = state.moments.find(m => m.id === momentId)
+    if (moment) {
+      if (!moment.comments) {
+        moment.comments = []
+      }
+      moment.comments.push(comment)
+      saveToStorage(STORAGE_KEY_MOMENTS, state.moments)
+    }
+  },
+  addAvailableFriend(state, { friend }) {
+    const exists = state.availableFriends.some(f => f._id === friend._id)
+    if (!exists) {
+      state.availableFriends.push({ ...friend })
+      saveToStorage(STORAGE_KEY_AVAILABLE_FRIENDS, state.availableFriends)
+    }
   }
 }
 
