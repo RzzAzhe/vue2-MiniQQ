@@ -84,7 +84,7 @@ export default {
     }
   },
   computed: {
-    ...mapState(['data', 'availableFriends']),
+    ...mapState(['data', 'availableFriends', 'dialog']),
     userData() {
       return this.data.self || {}
     },
@@ -93,7 +93,8 @@ export default {
     },
     isFriend() {
       if (!this.selectedUser) return false
-      return this.friends.some(f => f._id === this.selectedUser._id)
+      const selectedId = Number(this.selectedUser._id)
+      return this.friends.some(f => Number(f._id) === selectedId)
     }
   },
   methods: {
@@ -181,26 +182,40 @@ export default {
     handleAddFriend() {
       if (!this.selectedUser) return
 
-      const isAlreadyFriend = this.friends.some(f => f._id === this.selectedUser._id)
+      const selectedId = Number(this.selectedUser._id)
+      const isAlreadyFriend = this.$store.state.data.friends.some(f => Number(f._id) === selectedId)
       if (isAlreadyFriend) {
-        this.$toast && this.$toast('已经是好友了')
+        this.handleChat()
         return
       }
 
-      const isInAvailable = this.availableFriends.some(f => f._id === this.selectedUser._id)
+      const isInAvailable = this.availableFriends.some(f => Number(f._id) === selectedId)
       if (!isInAvailable) {
         this.$store.commit('addAvailableFriend', { friend: this.selectedUser })
       }
 
-      this.addFriend({ friendId: this.selectedUser._id })
-      this.$toast && this.$toast('添加成功')
-      this.closeUserInfo()
+      this.addFriend({ friendId: selectedId })
+
+      this.getActiveId({ activeId: selectedId })
+
+      this.$nextTick(() => {
+        if (!this.$store.state.dialog) {
+          this.showDialog()
+        }
+        this.closeUserInfo()
+      })
     },
     handleChat() {
       if (!this.selectedUser) return
-      this.getActiveId({ activeId: this.selectedUser._id })
-      this.showDialog()
-      this.closeUserInfo()
+      const userId = Number(this.selectedUser._id)
+      this.getActiveId({ activeId: userId })
+
+      this.$nextTick(() => {
+        if (!this.$store.state.dialog) {
+          this.showDialog()
+        }
+        this.closeUserInfo()
+      })
     }
   },
   mounted() {
