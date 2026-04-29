@@ -1,53 +1,58 @@
 <template>
 
   <div id="app">
-    <div class="container-top">
-      <div class="drawer"
-           @click="showSidebar(true)"></div>
-      <top-nav></top-nav>
-    </div>
-    <div class="container-content">
-      <div class="patch"></div>
-      <transition name="fade" mode="out-in">
-        <router-view :key="$route.fullPath"></router-view>
+    <template v-if="!isLoginPage">
+      <div class="container-top">
+        <div class="drawer"
+             @click="showSidebar(true)"></div>
+        <top-nav></top-nav>
+      </div>
+      <div class="container-content">
+        <div class="patch"></div>
+        <transition name="fade" mode="out-in">
+          <router-view :key="$route.fullPath"></router-view>
+        </transition>
+        <div class="patch"></div>
+      </div>
+      <div class="container-bottom">
+        <bottom-tab class="tab"></bottom-tab>
+      </div>
+
+      <my-sidebar style="z-index: 20141224;"></my-sidebar>
+
+      <transition name="slide-right">
+        <my-dialog class="my-dialog"
+                   v-if="dialog"></my-dialog>
       </transition>
-      <div class="patch"></div>
-    </div>
-    <div class="container-bottom">
-      <bottom-tab class="tab"></bottom-tab>
-    </div>
-  
-    <my-sidebar style="z-index: 20141224;"></my-sidebar>
-    
-    <transition name="slide-right">
-      <my-dialog class="my-dialog"
-                 v-if="dialog"></my-dialog>
-    </transition>
-    
-    <transition name="slide-up">
-      <my-personindex class="my-personindex"
-                      v-if="personindex"></my-personindex>
-    </transition>
-    
-    <transition name="fade">
-      <my-search v-if="search"></my-search>
-    </transition>
 
-    <transition name="slide-right">
-      <my-create-group class="my-create-group"
-                       v-if="createGroup"></my-create-group>
-    </transition>
+      <transition name="slide-up">
+        <my-personindex class="my-personindex"
+                        v-if="personindex"></my-personindex>
+      </transition>
 
-    <transition name="slide-right">
-      <my-add-friend class="my-add-friend"
-                     v-if="addFriend"></my-add-friend>
-    </transition>
+      <transition name="fade">
+        <my-search v-if="search"></my-search>
+      </transition>
 
-    <transition name="slide-right">
-      <my-show-groups class="my-show-groups"
-                      v-if="showGroups"></my-show-groups>
-    </transition>
-  
+      <transition name="slide-right">
+        <my-create-group class="my-create-group"
+                         v-if="createGroup"></my-create-group>
+      </transition>
+
+      <transition name="slide-right">
+        <my-add-friend class="my-add-friend"
+                       v-if="addFriend"></my-add-friend>
+      </transition>
+
+      <transition name="slide-right">
+        <my-show-groups class="my-show-groups"
+                        v-if="showGroups"></my-show-groups>
+      </transition>
+    </template>
+    <template v-else>
+      <router-view :key="$route.fullPath"></router-view>
+    </template>
+
   </div>
 </template>
 
@@ -77,8 +82,12 @@ export default {
     myAddFriend,
     myShowGroups
   },
-  // mapState是vuex的方法之一
-  computed: mapState(['dialog', 'personindex', 'search', 'createGroup', 'addFriend', 'showGroups']),
+  computed: {
+    ...mapState(['dialog', 'personindex', 'search', 'createGroup', 'addFriend', 'showGroups']),
+    isLoginPage() {
+      return this.$route.path === '/login'
+    }
+  },
   methods: {
     // 点击左侧打开侧边栏
     showSidebar(flag) {
