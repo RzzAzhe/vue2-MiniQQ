@@ -198,7 +198,8 @@ export default {
       drafts: 'drafts',
       activeId: 'activeId',
       activeGroupId: 'activeGroupId',
-      groups: 'groups'
+      groups: 'groups',
+      currentUser: 'currentUser'
     }),
     isGroupChat() {
       return this.activeGroupId > 0
@@ -242,7 +243,7 @@ export default {
     }
   },
   methods: {
-    ...mapMutations(['showDialog', 'getActiveId', 'getActiveGroupId', 'showPersonindex', 'saveDraft']),
+    ...mapMutations(['showDialog', 'getActiveId', 'getActiveGroupId', 'showPersonindex', 'saveDraft', 'sendGlobalMessage']),
     getTitle() {
       if (this.isGroupChat) {
         const group = this.groups.find(g => g._id === this.activeGroupId)
@@ -280,10 +281,10 @@ export default {
           })
           this.saveDraft({ _id: this.activeGroupId, content: '' })
         } else {
-          this.$store.dispatch('sendValue', {
-            _id: this.userData.friend._id,
-            message: this.value,
-            that: this
+          this.sendGlobalMessage({
+            senderId: this.currentUser._id,
+            receiverId: this.userData.friend._id,
+            message: this.value
           })
           this.saveDraft({ _id: this.userData.friend._id, content: '' })
         }

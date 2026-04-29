@@ -9,7 +9,7 @@
 
     <div class="content">
       <div class="search-section">
-        <mu-text-field hintText="搜索联系人名称"
+        <mu-text-field hintText="搜索联系人名称或账号"
                        v-model="searchKeyword"
                        fullWidth
                        @keyup.enter.native="handleSearch">
@@ -99,8 +99,31 @@ export default {
   computed: {
     ...mapState({
       friends: state => state.data.friends,
-      availableFriends: state => state.availableFriends
-    })
+      availableFriends: state => state.availableFriends,
+      users: 'users',
+      currentUser: 'currentUser'
+    }),
+    allSearchableUsers() {
+      const searchable = [...this.availableFriends]
+      const availableIds = new Set(searchable.map(f => f._id))
+      this.users.forEach(user => {
+        if (user._id !== this.currentUser._id && !availableIds.has(user._id)) {
+          searchable.push({
+            _id: user._id,
+            avatar: user.avatar,
+            name: user.name,
+            gender: user.gender,
+            email: user.email,
+            phone: user.phone,
+            address: user.address,
+            explain: user.explain,
+            about: user.about,
+            account: user.account
+          })
+        }
+      })
+      return searchable
+    }
   },
   methods: {
     ...mapMutations(['showAddFriend', 'addFriend']),
@@ -113,13 +136,18 @@ export default {
         return
       }
       const keyword = this.searchKeyword.toLowerCase()
-      this.searchResults = this.availableFriends.filter(friend =>
-        friend.name.toLowerCase().includes(keyword)
+      this.searchResults = this.allSearchableUsers.filter(friend =>
+        friend.name.toLowerCase().includes(keyword) ||
+        (friend.account && friend.account.toString().includes(keyword))
       )
     },
     handleAddFriend(item) {
       if (this.isAlreadyFriend(item._id)) {
         return
+      }
+      const existingInAvailable = this.availableFriends.find(f => f._id === item._id)
+      if (!existingInAvailable) {
+        this.$store.commit('addAvailableFriend', { friend: item })
       }
       this.addFriend({ friendId: item._id })
       this.successMessage = `已添加 ${item.name} 为好友`

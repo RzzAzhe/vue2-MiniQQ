@@ -6,7 +6,10 @@ import {
   STORAGE_KEY_ALBUM,
   STORAGE_KEY_GROUPS,
   STORAGE_KEY_AVAILABLE_FRIENDS,
-  STORAGE_KEY_MOMENTS
+  STORAGE_KEY_MOMENTS,
+  STORAGE_KEY_USERS,
+  STORAGE_KEY_CURRENT_USER,
+  STORAGE_KEY_GLOBAL_MESSAGE_LIST
 } from './store'
 
 function saveToStorage(key, value) {
@@ -188,6 +191,33 @@ const mutations = {
       if (!isAlreadyFriend) {
         state.data.friends.push({ ...friend })
       }
+      if (state.currentUser) {
+        if (!state.currentUser.friendIds) {
+          state.currentUser.friendIds = []
+        }
+        if (!state.currentUser.friendIds.includes(friendId)) {
+          state.currentUser.friendIds.push(friendId)
+        }
+        const currentUserInList = state.users.find(u => u._id === state.currentUser._id)
+        if (currentUserInList) {
+          if (!currentUserInList.friendIds) {
+            currentUserInList.friendIds = []
+          }
+          if (!currentUserInList.friendIds.includes(friendId)) {
+            currentUserInList.friendIds.push(friendId)
+          }
+        }
+        const friendInList = state.users.find(u => u._id === friendId)
+        if (friendInList) {
+          if (!friendInList.friendIds) {
+            friendInList.friendIds = []
+          }
+          if (!friendInList.friendIds.includes(state.currentUser._id)) {
+            friendInList.friendIds.push(state.currentUser._id)
+          }
+        }
+        saveToStorage(STORAGE_KEY_USERS, state.users)
+      }
       saveToStorage(STORAGE_KEY_AVAILABLE_FRIENDS, state.availableFriends)
 
       const existingMessage = state.messageList.find(m => m._id === friend._id)
@@ -255,6 +285,156 @@ const mutations = {
       state.availableFriends.push({ ...friend })
       saveToStorage(STORAGE_KEY_AVAILABLE_FRIENDS, state.availableFriends)
     }
+  },
+  login(state, { account, password }) {
+    const user = state.users.find(u => u.account === account && u.password === password)
+    if (user) {
+      state.isLoggedIn = true
+      state.currentUser = { ...user }
+      saveToStorage(STORAGE_KEY_CURRENT_USER, state.currentUser)
+      const friends = state.users.filter(u => user.friendIds.includes(u._id))
+      state.data = {
+        self: { ...user },
+        friends: friends.map(f => ({ ...f }))
+      }
+      state.isAjax = true
+    } else {
+      throw new Error('账号或密码错误')
+    }
+  },
+  logout(state) {
+    state.isLoggedIn = false
+    state.currentUser = null
+    state.data = { self: {}, friends: [] }
+    state.isAjax = false
+    localStorage.removeItem(STORAGE_KEY_CURRENT_USER)
+  },
+  register(state, { account, password, name, avatar }) {
+    const exists = state.users.some(u => u.account === account)
+    if (exists) {
+      throw new Error('账号已存在')
+    }
+    const newUserId = Date.now()
+    const newUser = {
+      _id: newUserId,
+      account,
+      password,
+      avatar: avatar || '/static/images/lazy.jpg',
+      name: name || account,
+      gender: '男',
+      email: `${account}@qq.com`,
+      phone: '',
+      address: '',
+      explain: '这个人很懒，什么都没写',
+      about: '这个人很神秘，什么都没留下',
+      birthday: '',
+      friendIds: []
+    }
+    state.users.push({ ...newUser })
+    saveToStorage(STORAGE_KEY_USERS, state.users)
+    state.availableFriends.push({
+      _id: newUser._id,
+      avatar: newUser.avatar,
+      name: newUser.name,
+      gender: newUser.gender,
+      email: newUser.email,
+      phone: newUser.phone,
+      address: newUser.address,
+      explain: newUser.explain,
+      about: newUser.about,
+      account: newUser.account
+    })
+    saveToStorage(STORAGE_KEY_AVAILABLE_FRIENDS, state.availableFriends)
+  },
+  initUserSession(state) {
+    if (state.currentUser) {
+      const friends = state.users.filter(u => state.currentUser.friendIds.includes(u._id))
+      state.data = {
+        self: { ...state.currentUser },
+        friends: friends.map(f => ({ ...f }))
+      }
+      state.isAjax = true
+    }
+  },
+  sendGlobalMessage(state, { senderId, receiverId, message }) {
+    const timestamp = Date.now()
+    const time = formatTime(timestamp)
+    const chatKey = [senderId, receiverId].sort().join('_')
+    if (!state.globalMessageList[chatKey]) {
+      Vue.set(state.globalMessageList, chatKey, [])
+    }
+    const chatMessages = state.globalMessageList[chatKey]
+    const newMessage = {
+      _id: senderId,
+      message,
+      time,
+      timestamp,
+      senderId,
+      receiverId
+    }
+    chatMessages.push(newMessage)
+    saveToStorage(STORAGE_KEY_GLOBAL_MESSAGE_LIST, state.globalMessageList)
+    if (state.currentUser && state.currentUser._id === senderId) {
+      const existingMsg = state.messageList.find(m => m._id === receiverId)
+      if (existingMsg) {
+        existingMsg.list.push({ _id: 0, message, time, timestamp })
+      } else {
+        state.messageList.push({
+          _id: receiverId,
+          list: [{ _id: 0, message, time, timestamp }],
+          unreadCount: 0
+        })
+      }
+      saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
+    }
+    if (state.currentUser && state.currentUser._id === receiverId) {
+      const existingMsg = state.messageList.find(m => m._id === senderId)
+      if (existingMsg) {
+        existingMsg.list.push({ _id: senderId, message, time, timestamp })
+        if (state.activeId !== senderId) {
+          existingMsg.unreadCount += 1
+        }
+      } else {
+        state.messageList.push({
+          _id: senderId,
+          list: [{ _id: senderId, message, time, timestamp }],
+          unreadCount: state.activeId !== senderId ? 1 : 0
+        })
+      }
+      saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
+    }
+  },
+  loadGlobalMessages(state, { userId, friendId }) {
+    const chatKey = [userId, friendId].sort().join('_')
+    const globalMessages = state.globalMessageList[chatKey] || []
+    const existingMsg = state.messageList.find(m => m._id === friendId)
+    if (existingMsg) {
+      existingMsg.list = globalMessages
+        .filter(m => (m.senderId === userId && m.receiverId === friendId) || (m.senderId === friendId && m.receiverId === userId))
+        .map(m => ({
+          _id: m.senderId === userId ? 0 : m.senderId,
+          message: m.message,
+          time: m.time,
+          timestamp: m.timestamp
+        }))
+    } else {
+      const userMessages = globalMessages
+        .filter(m => (m.senderId === userId && m.receiverId === friendId) || (m.senderId === friendId && m.receiverId === userId))
+        .map(m => ({
+          _id: m.senderId === userId ? 0 : m.senderId,
+          message: m.message,
+          time: m.time,
+          timestamp: m.timestamp
+        }))
+      if (userMessages.length > 0) {
+        state.messageList.push({
+          _id: friendId,
+          list: userMessages,
+          unreadCount: 0
+        })
+      }
+    }
+    saveToStorage(STORAGE_KEY_MESSAGE_LIST, state.messageList)
   }
 }
 

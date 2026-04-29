@@ -21,8 +21,27 @@ Vue.use(VueLazyload, {
 
 // 在vue原型中添加$http方法等于axios
 Vue.prototype.$http = axios
+
+// 路由守卫
+router.beforeEach((to, from, next) => {
+  const isLoggedIn = store.state.isLoggedIn
+  const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+
+  if (requiresAuth && !isLoggedIn) {
+    next('/login')
+  } else if (to.path === '/login' && isLoggedIn) {
+    next('/message')
+  } else {
+    next()
+  }
+})
+
 // 设置默认打开的页面
-router.replace('message')
+if (store.state.isLoggedIn) {
+  router.replace('message')
+} else {
+  router.replace('login')
+}
 
 Vue.config.productionTip = false
 
@@ -34,7 +53,9 @@ new Vue({
   store,
   components: { App },
   beforeCreate() {
-    this.$store.dispatch('getAllData', this)
+    if (this.$store.state.isLoggedIn) {
+      this.$store.commit('initUserSession')
+    }
   },
   mounted() {
     this.$store.commit('initDarkMode')
