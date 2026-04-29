@@ -54,8 +54,13 @@ const mutations = {
     state.dialog = !state.dialog
   },
   showSidebar: (state, { flag } = {}) => {
+    const wasOpen = state.sidebar.open
     state.sidebar.open = !state.sidebar.open
-    state.sidebar.docked = !flag
+    if (flag !== undefined) {
+      state.sidebar.docked = !flag
+    } else if (wasOpen && !state.sidebar.open) {
+      state.sidebar.docked = true
+    }
   },
   showPersonindex: (state) => {
     state.personindex = !state.personindex
