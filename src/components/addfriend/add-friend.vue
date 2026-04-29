@@ -86,6 +86,57 @@
 <script>
 import { mapState, mapMutations } from 'vuex'
 
+const defaultUsersData = [
+  {
+    _id: 0,
+    account: '1',
+    avatar: '/static/images/avatar.jpg',
+    name: '张小凡',
+    gender: '女',
+    email: 'zhangxiaofan@qq.com',
+    phone: '13645678090',
+    address: '北京市朝阳区',
+    explain: '生活不止眼前的苟且，还有诗和远方。',
+    about: '热爱生活，热爱编程。'
+  },
+  {
+    _id: 1,
+    account: '2',
+    avatar: '/static/images/avatar1.jpg',
+    name: '李明',
+    gender: '男',
+    email: 'liming@qq.com',
+    phone: '17841231345',
+    address: '上海市浦东新区',
+    explain: '努力工作，快乐生活。',
+    about: '一名前端开发者，热爱技术。'
+  },
+  {
+    _id: 2,
+    account: '3',
+    avatar: '/static/images/avatar2.jpg',
+    name: '王芳',
+    gender: '女',
+    email: 'wangfang@qq.com',
+    phone: '13552343267',
+    address: '广州市天河区',
+    explain: '每一天都是新的开始。',
+    about: '产品经理，关注用户体验。'
+  },
+  {
+    _id: 3,
+    account: '4',
+    avatar: '/static/images/avatar3.jpg',
+    name: '陈静',
+    gender: '女',
+    email: 'chenjing@qq.com',
+    phone: '15812342198',
+    address: '深圳市南山区',
+    explain: '保持好奇心，不断学习。',
+    about: 'UI设计师，追求完美的视觉效果。'
+  }
+]
+
 export default {
   name: 'addFriend',
   data() {
@@ -104,24 +155,58 @@ export default {
       currentUser: 'currentUser'
     }),
     allSearchableUsers() {
-      const searchable = [...this.availableFriends]
-      const availableIds = new Set(searchable.map(f => f._id))
+      const searchable = []
+      const addedIds = new Set()
+
+      const currentUserId = this.currentUser ? this.currentUser._id : null
+
+      const allUsers = []
+      const userMap = {}
+
+      defaultUsersData.forEach(user => {
+        allUsers.push({ ...user })
+        userMap[user._id] = { ...user }
+      })
+
       this.users.forEach(user => {
-        if (user._id !== this.currentUser._id && !availableIds.has(user._id)) {
+        if (userMap[user._id]) {
+          userMap[user._id] = { ...userMap[user._id], ...user }
+        } else {
+          allUsers.push({ ...user })
+          userMap[user._id] = { ...user }
+        }
+      })
+
+      this.availableFriends.forEach(user => {
+        if (userMap[user._id]) {
+          userMap[user._id] = { ...userMap[user._id], ...user }
+        } else {
+          allUsers.push({ ...user })
+          userMap[user._id] = { ...user }
+        }
+      })
+
+      allUsers.forEach(user => {
+        if (currentUserId !== null && user._id === currentUserId) {
+          return
+        }
+        if (!addedIds.has(user._id)) {
+          addedIds.add(user._id)
           searchable.push({
             _id: user._id,
-            avatar: user.avatar,
+            avatar: user.avatar || '/static/images/lazy.jpg',
             name: user.name,
-            gender: user.gender,
-            email: user.email,
-            phone: user.phone,
-            address: user.address,
-            explain: user.explain,
-            about: user.about,
-            account: user.account
+            gender: user.gender || '男',
+            email: user.email || '',
+            phone: user.phone || '',
+            address: user.address || '',
+            explain: user.explain || '这个人很懒，什么都没写',
+            about: user.about || '',
+            account: user.account || user._id.toString()
           })
         }
       })
+
       return searchable
     }
   },
@@ -136,10 +221,12 @@ export default {
         return
       }
       const keyword = this.searchKeyword.toLowerCase()
-      this.searchResults = this.allSearchableUsers.filter(friend =>
-        friend.name.toLowerCase().includes(keyword) ||
-        (friend.account && friend.account.toString().includes(keyword))
-      )
+      this.searchResults = this.allSearchableUsers.filter(friend => {
+        const nameMatch = friend.name && friend.name.toLowerCase().includes(keyword)
+        const accountMatch = friend.account && friend.account.toString().toLowerCase().includes(keyword)
+        const idMatch = friend._id.toString().includes(keyword)
+        return nameMatch || accountMatch || idMatch
+      })
     },
     handleAddFriend(item) {
       if (this.isAlreadyFriend(item._id)) {
