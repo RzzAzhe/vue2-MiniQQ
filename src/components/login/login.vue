@@ -1,6 +1,6 @@
 <template>
   <div class="login-container">
-    <mu-appbar title="登录" :zDepth="0">
+    <mu-appbar title="MiniQQ 登录" :zDepth="0">
     </mu-appbar>
 
     <div class="content">
@@ -9,10 +9,20 @@
         <h1 class="app-title">MiniQQ</h1>
       </div>
 
-      <mu-tabs :value="activeTab" @change="handleTabChange" ripple>
-        <mu-tab title="登录" />
-        <mu-tab title="注册" />
-      </mu-tabs>
+      <div class="tab-buttons">
+        <mu-flat-button
+          :class="{ 'tab-active': activeTab === 0 }"
+          label="登录"
+          @click="activeTab = 0"
+          fullWidth
+        />
+        <mu-flat-button
+          :class="{ 'tab-active': activeTab === 1 }"
+          label="注册"
+          @click="activeTab = 1"
+          fullWidth
+        />
+      </div>
 
       <div class="form-section">
         <div v-show="activeTab === 0" class="login-form">
@@ -151,9 +161,6 @@ export default {
   },
   methods: {
     ...mapMutations(['login', 'register', 'initUserSession']),
-    handleTabChange(val) {
-      this.activeTab = val
-    },
     showMessage(message, type = 'success') {
       this.snackbarMessage = message
       this.snackbarType = type
@@ -276,6 +283,24 @@ export default {
       color: #007aff
       margin-top: 16px
       font-weight: 500
+
+  .tab-buttons
+    display: flex
+    background: #fff
+    border-radius: 8px
+    margin-bottom: 16px
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1)
+
+    .mu-button
+      margin: 0
+      border-radius: 8px
+      height: 48px
+      color: #666
+      font-size: 16px
+
+    .tab-active
+      background: #007aff
+      color: #fff
 
   .form-section
     background: #fff
